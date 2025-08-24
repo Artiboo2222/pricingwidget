@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Widget de Precios</title>
+  <style>
+    :root { --brand:#6b46ff; --ink:#111; --muted:#666; }
+    body { font-family:Inter,Arial,sans-serif; margin:0; padding:20px; background:#fff; color:var(--ink); }
+    .wrap { max-width:520px; margin:auto; }
+    label { font-weight:600; }
+    .track { position:relative; padding:26px 0 10px; }
+    input[type=range] { width:100%; appearance:none; height:6px; border-radius:999px; background:#e6e6e6; outline:0; }
+    input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:18px; height:18px; border-radius:50%; background:var(--brand); border:none; box-shadow:0 0 0 2px #fff; cursor:pointer; }
+    input[type=range]::-moz-range-thumb { width:18px; height:18px; border-radius:50%; background:var(--brand); border:none; cursor:pointer; }
+    .bubble { position:absolute; top:0; transform:translateX(-50%); background:#111; color:#fff; padding:4px 8px; border-radius:6px; font-size:12px; white-space:nowrap; }
+    .ends { display:flex; justify-content:space-between; font-size:12px; color:var(--muted); }
+    .price { margin:16px 0 0; font-size:18px; }
+    .price strong { font-weight:800; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <label for="qty">Cantidad</label>
+    <div class="track">
+      <input id="qty" type="range" min="25" max="200" step="25" value="25">
+      <span id="bubble" class="bubble">25 piezas</span>
+    </div>
+    <div class="ends"><span>25 piezas</span><span>200 piezas</span></div>
+    <p class="price">Precio: <strong><span id="price">£0.00</span> GBP</strong></p>
+  </div>
+
+  <script>
+    // --- Fórmula de precios (ajústala a tus valores reales) ---
+    function priceFor(q){
+      let unit;
+      if(q < 50) unit = 3.20;     // de 25 a 49
+      else if(q < 100) unit = 2.80; // de 50 a 99
+      else if(q < 150) unit = 2.50; // de 100 a 149
+      else unit = 2.30;            // de 150 a 200
+      return q * unit; // precio total
+    }
+
+    const slider = document.getElementById('qty');
+    const bubble = document.getElementById('bubble');
+    const priceEl = document.getElementById('price');
+    const gbp = new Intl.NumberFormat('en-GB',{ style:'currency', currency:'GBP' });
+
+    function update(){
+      const min=+slider.min,max=+slider.max,val=+slider.value;
+      const pct=(val-min)/(max-min)*100;
+      bubble.style.left = pct + '%';
+      bubble.textContent = val + ' piezas';
+      priceEl.textContent = gbp.format(priceFor(val));
+    }
+    slider.addEventListener('input',update);
+    window.addEventListener('resize',update);
+    update();
+  </script>
+</body>
+</html>
